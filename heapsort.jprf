@@ -13487,7 +13487,7 @@
         "rules": [
          {
           "branch": "1",
-          "name": "(CASE \"length(x!1) = 0\")",
+          "name": "(case \"length(x!1) = 0\")",
           "type": "proof-command",
           "rules": [
            {
@@ -13497,117 +13497,39 @@
             "rules": [
              {
               "branch": "1.1",
-              "name": "(HIDE -2)",
+              "name": "(hide -2)",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.1",
-              "name": "(REPLACE -1 1)",
+              "name": "(replace -1 1)",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.1",
-              "name": "(EXPAND \"heapify\")",
+              "name": "(expand \"heapify\")",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.1",
-              "name": "(LIFT-IF)",
+              "name": "(lift-if)",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.1",
-              "name": "(PROP)",
+              "name": "(typepred \"x!2\")",
               "type": "proof-command",
-              "rules": [
-               {
-                "branch": "1.1.1",
-                "name": "(1.1.1)",
-                "type": "proof-branch",
-                "rules": [
-                 {
-                  "branch": "1.1.1",
-                  "name": "(TYPEPRED \"x!2\")",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.1.1",
-                  "name": "(HIDE 1)",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.1.1",
-                  "name": "(GRIND)",
-                  "type": "proof-command",
-                  "rules": []
-                 }
-                ]
-               },
-               {
-                "branch": "1.1.2",
-                "name": "(1.1.2)",
-                "type": "proof-branch",
-                "rules": [
-                 {
-                  "branch": "1.1.2",
-                  "name": "(LEMMA \"sink_length\")",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.1.2",
-                  "name": "(INST -1 \"x!1\" \"x!2\" \"length(x!1) - 1\")",
-                  "type": "proof-command",
-                  "rules": [
-                   {
-                    "branch": "1.1.2.1",
-                    "name": "(1.1.2.1)",
-                    "type": "proof-branch",
-                    "rules": [
-                     {
-                      "branch": "1.1.2.1",
-                      "name": "(ASSERT)",
-                      "type": "proof-command",
-                      "rules": []
-                     }
-                    ]
-                   },
-                   {
-                    "branch": "1.1.2.2",
-                    "name": "(1.1.2.2)",
-                    "type": "proof-branch",
-                    "rules": [
-                     {
-                      "branch": "1.1.2.2",
-                      "name": "(HIDE 3)",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.1.2.2",
-                      "name": "(TYPEPRED \"x!2\")",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.1.2.2",
-                      "name": "(GRIND)",
-                      "type": "proof-command",
-                      "rules": []
-                     }
-                    ]
-                   }
-                  ]
-                 }
-                ]
-               }
-              ]
+              "rules": []
+             },
+             {
+              "branch": "1.1",
+              "name": "(grind)",
+              "type": "proof-command",
+              "rules": []
              }
             ]
            },
@@ -13618,19 +13540,19 @@
             "rules": [
              {
               "branch": "1.2",
-              "name": "(EXPAND \"heapify\" 2)",
+              "name": "(expand \"heapify\" 2)",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.2",
-              "name": "(LIFT-IF)",
+              "name": "(lift-if)",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.2",
-              "name": "(PROP)",
+              "name": "(case-replace \" x!2 = 0\")",
               "type": "proof-command",
               "rules": [
                {
@@ -13640,7 +13562,7 @@
                 "rules": [
                  {
                   "branch": "1.2.1",
-                  "name": "(INST -2 \"sink(x!1)(x!2, length(x!1) - 1)\" \"x!2 -1\")",
+                  "name": "(prop)",
                   "type": "proof-command",
                   "rules": [
                    {
@@ -13650,43 +13572,7 @@
                     "rules": [
                      {
                       "branch": "1.2.1.1",
-                      "name": "(ASSERT)",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.2.1.1",
-                      "name": "(REPLACES -2)",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.2.1.1",
-                      "name": "(LEMMA \"sink_length\")",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.2.1.1",
-                      "name": "(INST -1 \"x!1\" \"x!2\" \"length(x!1) - 1\")",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.2.1.1",
-                      "name": "(HIDE 2)",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.2.1.1",
-                      "name": "(TYPEPRED \"x!2\")",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.2.1.1",
-                      "name": "(GRIND)",
+                      "name": "(assert)",
                       "type": "proof-command",
                       "rules": []
                      }
@@ -13699,124 +13585,15 @@
                     "rules": [
                      {
                       "branch": "1.2.1.2",
-                      "name": "(HIDE 2)",
+                      "name": "(hide 1)",
                       "type": "proof-command",
                       "rules": []
                      },
                      {
                       "branch": "1.2.1.2",
-                      "name": "(LEMMA \"sink_length\")",
+                      "name": "(rewrite \"sink_length\")",
                       "type": "proof-command",
                       "rules": []
-                     },
-                     {
-                      "branch": "1.2.1.2",
-                      "name": "(INST -1 \"x!1\" \"x!2\" \"length(x!1) - 1\")",
-                      "type": "proof-command",
-                      "rules": [
-                       {
-                        "branch": "1.2.1.2.1",
-                        "name": "(1.2.1.2.1)",
-                        "type": "proof-branch",
-                        "rules": [
-                         {
-                          "branch": "1.2.1.2.1",
-                          "name": "(REPLACES -1)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.2.1",
-                          "name": "(GRIND)",
-                          "type": "proof-command",
-                          "rules": []
-                         }
-                        ]
-                       },
-                       {
-                        "branch": "1.2.1.2.2",
-                        "name": "(1.2.1.2.2)",
-                        "type": "proof-branch",
-                        "rules": [
-                         {
-                          "branch": "1.2.1.2.2",
-                          "name": "(HIDE 2)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.2.2",
-                          "name": "(TYPEPRED \"x!2\")",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.2.2",
-                          "name": "(GRIND)",
-                          "type": "proof-command",
-                          "rules": []
-                         }
-                        ]
-                       }
-                      ]
-                     }
-                    ]
-                   },
-                   {
-                    "branch": "1.2.1.3",
-                    "name": "(1.2.1.3)",
-                    "type": "proof-branch",
-                    "rules": [
-                     {
-                      "branch": "1.2.1.3",
-                      "name": "(LEMMA \"sink_length\")",
-                      "type": "proof-command",
-                      "rules": []
-                     },
-                     {
-                      "branch": "1.2.1.3",
-                      "name": "(INST -1 \"x!1\" \"x!2\" \"length(x!1) - 1\")",
-                      "type": "proof-command",
-                      "rules": [
-                       {
-                        "branch": "1.2.1.3.1",
-                        "name": "(1.2.1.3.1)",
-                        "type": "proof-branch",
-                        "rules": [
-                         {
-                          "branch": "1.2.1.3.1",
-                          "name": "(HIDE 3)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.3.1",
-                          "name": "(GRIND)",
-                          "type": "proof-command",
-                          "rules": []
-                         }
-                        ]
-                       },
-                       {
-                        "branch": "1.2.1.3.2",
-                        "name": "(1.2.1.3.2)",
-                        "type": "proof-branch",
-                        "rules": [
-                         {
-                          "branch": "1.2.1.3.2",
-                          "name": "(HIDE -1 2)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.3.2",
-                          "name": "(GRIND)",
-                          "type": "proof-command",
-                          "rules": []
-                         }
-                        ]
-                       }
-                      ]
                      }
                     ]
                    }
@@ -13831,33 +13608,135 @@
                 "rules": [
                  {
                   "branch": "1.2.2",
-                  "name": "(LEMMA \"sink_length\")",
+                  "name": "(assert)",
                   "type": "proof-command",
                   "rules": []
                  },
                  {
                   "branch": "1.2.2",
-                  "name": "(HIDE -2)",
+                  "name": "(inst?)",
                   "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.2.2",
-                  "name": "(INST?)",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.2.2",
-                  "name": "(HIDE 3)",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.2.2",
-                  "name": "(GRIND)",
-                  "type": "proof-command",
-                  "rules": []
+                  "rules": [
+                   {
+                    "branch": "1.2.2.1",
+                    "name": "(1.2.2.1)",
+                    "type": "proof-branch",
+                    "rules": [
+                     {
+                      "branch": "1.2.2.1",
+                      "name": "(assert)",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.2.1",
+                      "name": "(replaces -1)",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.2.1",
+                      "name": "(rewrite \"sink_length\")",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.2.1",
+                      "name": "(hide 4)",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.2.1",
+                      "name": "(typepred \"x!2\")",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.2.1",
+                      "name": "(grind-reals)",
+                      "type": "proof-command",
+                      "rules": []
+                     }
+                    ]
+                   },
+                   {
+                    "branch": "1.2.2.2",
+                    "name": "(1.2.2.2)",
+                    "type": "proof-branch",
+                    "rules": [
+                     {
+                      "branch": "1.2.2.2",
+                      "name": "(hide 4)",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.2.2",
+                      "name": "(lemma   \"sink_length\")",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.2.2",
+                      "name": "(inst?)",
+                      "type": "proof-command",
+                      "rules": [
+                       {
+                        "branch": "1.2.2.2.1",
+                        "name": "(1.2.2.2.1)",
+                        "type": "proof-branch",
+                        "rules": [
+                         {
+                          "branch": "1.2.2.2.1",
+                          "name": "(replaces -1)",
+                          "type": "proof-command",
+                          "rules": []
+                         },
+                         {
+                          "branch": "1.2.2.2.1",
+                          "name": "(typepred \"x!2\")",
+                          "type": "proof-command",
+                          "rules": []
+                         },
+                         {
+                          "branch": "1.2.2.2.1",
+                          "name": "(assert)",
+                          "type": "proof-command",
+                          "rules": []
+                         }
+                        ]
+                       },
+                       {
+                        "branch": "1.2.2.2.2",
+                        "name": "(1.2.2.2.2)",
+                        "type": "proof-branch",
+                        "rules": [
+                         {
+                          "branch": "1.2.2.2.2",
+                          "name": "(hide 2)",
+                          "type": "proof-command",
+                          "rules": []
+                         },
+                         {
+                          "branch": "1.2.2.2.2",
+                          "name": "(typepred \"x!2\")",
+                          "type": "proof-command",
+                          "rules": []
+                         },
+                         {
+                          "branch": "1.2.2.2.2",
+                          "name": "(grind)",
+                          "type": "proof-command",
+                          "rules": []
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
                  }
                 ]
                }
@@ -13876,7 +13755,13 @@
         "rules": [
          {
           "branch": "2",
-          "name": "(GRIND)",
+          "name": "(hide-all-but 1)",
+          "type": "proof-command",
+          "rules": []
+         },
+         {
+          "branch": "2",
+          "name": "(grind)",
           "type": "proof-command",
           "rules": []
          }
@@ -13887,6 +13772,12 @@
         "name": "(3)",
         "type": "proof-branch",
         "rules": [
+         {
+          "branch": "3",
+          "name": "(hide 2)",
+          "type": "proof-command",
+          "rules": []
+         },
          {
           "branch": "3",
           "name": "(GRIND)",
@@ -13944,78 +13835,21 @@
              },
              {
               "branch": "1.1",
-              "name": "(EXPAND \"permutations\")",
+              "name": "(typepred \"x!2\")",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.1",
-              "name": "(SKEEP)",
+              "name": "(hide +)",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.1",
-              "name": "(EXPAND \"occurrences\")",
+              "name": "(grind)",
               "type": "proof-command",
               "rules": []
-             },
-             {
-              "branch": "1.1",
-              "name": "(LIFT-IF)",
-              "type": "proof-command",
-              "rules": []
-             },
-             {
-              "branch": "1.1",
-              "name": "(LIFT-IF)",
-              "type": "proof-command",
-              "rules": []
-             },
-             {
-              "branch": "1.1",
-              "name": "(LIFT-IF)",
-              "type": "proof-command",
-              "rules": []
-             },
-             {
-              "branch": "1.1",
-              "name": "(LIFT-IF)",
-              "type": "proof-command",
-              "rules": []
-             },
-             {
-              "branch": "1.1",
-              "name": "(PROP)",
-              "type": "proof-command",
-              "rules": [
-               {
-                "branch": "1.1.1",
-                "name": "(1.1.1)",
-                "type": "proof-branch",
-                "rules": [
-                 {
-                  "branch": "1.1.1",
-                  "name": "(REWRITE \"heapify_length\")",
-                  "type": "proof-command",
-                  "rules": []
-                 }
-                ]
-               },
-               {
-                "branch": "1.1.2",
-                "name": "(1.1.2)",
-                "type": "proof-branch",
-                "rules": [
-                 {
-                  "branch": "1.1.2",
-                  "name": "(REWRITE \"heapify_length\")",
-                  "type": "proof-command",
-                  "rules": []
-                 }
-                ]
-               }
-              ]
              }
             ]
            },
@@ -14026,19 +13860,19 @@
             "rules": [
              {
               "branch": "1.2",
-              "name": "(EXPAND \"heapify\" 2)",
+              "name": "(expand \"heapify\"  2)",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.2",
-              "name": "(LIFT-IF)",
+              "name": "(lift-if)",
               "type": "proof-command",
               "rules": []
              },
              {
               "branch": "1.2",
-              "name": "(PROP)",
+              "name": "(prop)",
               "type": "proof-command",
               "rules": [
                {
@@ -14048,13 +13882,7 @@
                 "rules": [
                  {
                   "branch": "1.2.1",
-                  "name": "(LEMMA \"sink_permutes\")",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.2.1",
-                  "name": "(INST -1 \"x!1\" \"x!2\" \"length(x!1) -1\")",
+                  "name": "(inst? -2)",
                   "type": "proof-command",
                   "rules": [
                    {
@@ -14064,175 +13892,69 @@
                     "rules": [
                      {
                       "branch": "1.2.1.1",
-                      "name": "(INST -3 \"sink(x!1)(x!2, length(x!1) - 1)\" \"x!2 - 1\")",
+                      "name": "(lemma \"permutations_equiv\")",
                       "type": "proof-command",
-                      "rules": [
-                       {
-                        "branch": "1.2.1.1.1",
-                        "name": "(1.2.1.1.1)",
-                        "type": "proof-branch",
-                        "rules": [
-                         {
-                          "branch": "1.2.1.1.1",
-                          "name": "(ASSERT)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.1.1",
-                          "name": "(LEMMA \"permutations_equiv\")",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.1.1",
-                          "name": "(FLATTEN)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.1.1",
-                          "name": "(EXPAND \"transitive?\")",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.1.1",
-                          "name": "(HIDE -1 -2 -5)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.1.1",
-                          "name": "(INST -1 \"x!1\" \"sink(x!1)(x!2, length(x!1) - 1)\" \" heapify(sink(x!1)(x!2, length(x!1) - 1))(x!2 - 1)\")",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.1.1",
-                          "name": "(ASSERT)",
-                          "type": "proof-command",
-                          "rules": []
-                         }
-                        ]
-                       },
-                       {
-                        "branch": "1.2.1.1.2",
-                        "name": "(1.2.1.1.2)",
-                        "type": "proof-branch",
-                        "rules": [
-                         {
-                          "branch": "1.2.1.1.2",
-                          "name": "(HIDE -1 2)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.1.2",
-                          "name": "(SPLIT)",
-                          "type": "proof-command",
-                          "rules": [
-                           {
-                            "branch": "1.2.1.1.2.1",
-                            "name": "(1.2.1.1.2.1)",
-                            "type": "proof-branch",
-                            "rules": [
-                             {
-                              "branch": "1.2.1.1.2.1",
-                              "name": "(GRIND)",
-                              "type": "proof-command",
-                              "rules": []
-                             }
-                            ]
-                           },
-                           {
-                            "branch": "1.2.1.1.2.2",
-                            "name": "(1.2.1.1.2.2)",
-                            "type": "proof-branch",
-                            "rules": [
-                             {
-                              "branch": "1.2.1.1.2.2",
-                              "name": "(LEMMA \"sink_length\")",
-                              "type": "proof-command",
-                              "rules": []
-                             },
-                             {
-                              "branch": "1.2.1.1.2.2",
-                              "name": "(INST -1 \"x!1\" \"x!2\" \"length(x!1) - 1\")",
-                              "type": "proof-command",
-                              "rules": [
-                               {
-                                "branch": "1.2.1.1.2.2.1",
-                                "name": "(1.2.1.1.2.2.1)",
-                                "type": "proof-branch",
-                                "rules": [
-                                 {
-                                  "branch": "1.2.1.1.2.2.1",
-                                  "name": "(REPLACES -1)",
-                                  "type": "proof-command",
-                                  "rules": []
-                                 },
-                                 {
-                                  "branch": "1.2.1.1.2.2.1",
-                                  "name": "(GRIND)",
-                                  "type": "proof-command",
-                                  "rules": []
-                                 }
-                                ]
-                               },
-                               {
-                                "branch": "1.2.1.1.2.2.2",
-                                "name": "(1.2.1.1.2.2.2)",
-                                "type": "proof-branch",
-                                "rules": [
-                                 {
-                                  "branch": "1.2.1.1.2.2.2",
-                                  "name": "(HIDE 2)",
-                                  "type": "proof-command",
-                                  "rules": []
-                                 },
-                                 {
-                                  "branch": "1.2.1.1.2.2.2",
-                                  "name": "(TYPEPRED \"x!1\" \"x!2\")",
-                                  "type": "proof-command",
-                                  "rules": []
-                                 },
-                                 {
-                                  "branch": "1.2.1.1.2.2.2",
-                                  "name": "(GRIND)",
-                                  "type": "proof-command",
-                                  "rules": []
-                                 }
-                                ]
-                               }
-                              ]
-                             }
-                            ]
-                           }
-                          ]
-                         }
-                        ]
-                       },
-                       {
-                        "branch": "1.2.1.1.3",
-                        "name": "(1.2.1.1.3)",
-                        "type": "proof-branch",
-                        "rules": [
-                         {
-                          "branch": "1.2.1.1.3",
-                          "name": "(HIDE -1 2)",
-                          "type": "proof-command",
-                          "rules": []
-                         },
-                         {
-                          "branch": "1.2.1.1.3",
-                          "name": "(GRIND)",
-                          "type": "proof-command",
-                          "rules": []
-                         }
-                        ]
-                       }
-                      ]
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(assert)",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(prop)",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(expand \"transitive?\")",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(inst -3 \"x!1\" \"sink(x!1)(x!2, length(x!1) - 1)\"  \"heapify(sink(x!1)(x!2, length(x!1) - 1))(x!2 - 1)\")",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(assert)",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(hide-all-but (-3 1 3))",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(rewrite \"sink_permutes\")",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(hide 2)",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(typepred \"x!2\")",
+                      "type": "proof-command",
+                      "rules": []
+                     },
+                     {
+                      "branch": "1.2.1.1",
+                      "name": "(grind)",
+                      "type": "proof-command",
+                      "rules": []
                      }
                     ]
                    },
@@ -14243,18 +13965,70 @@
                     "rules": [
                      {
                       "branch": "1.2.1.2",
-                      "name": "(HIDE -2 2)",
+                      "name": "(hide 2)",
                       "type": "proof-command",
                       "rules": []
                      },
                      {
                       "branch": "1.2.1.2",
-                      "name": "(TYPEPRED \"x!2\")",
+                      "name": "(rewrite \"sink_length\")",
+                      "type": "proof-command",
+                      "rules": [
+                       {
+                        "branch": "1.2.1.2.1",
+                        "name": "(1.2.1.2.1)",
+                        "type": "proof-branch",
+                        "rules": [
+                         {
+                          "branch": "1.2.1.2.1",
+                          "name": "(grind)",
+                          "type": "proof-command",
+                          "rules": []
+                         }
+                        ]
+                       },
+                       {
+                        "branch": "1.2.1.2.2",
+                        "name": "(1.2.1.2.2)",
+                        "type": "proof-branch",
+                        "rules": [
+                         {
+                          "branch": "1.2.1.2.2",
+                          "name": "(typepred \"x!2\")",
+                          "type": "proof-command",
+                          "rules": []
+                         },
+                         {
+                          "branch": "1.2.1.2.2",
+                          "name": "(hide 2)",
+                          "type": "proof-command",
+                          "rules": []
+                         },
+                         {
+                          "branch": "1.2.1.2.2",
+                          "name": "(grind)",
+                          "type": "proof-command",
+                          "rules": []
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   {
+                    "branch": "1.2.1.3",
+                    "name": "(1.2.1.3)",
+                    "type": "proof-branch",
+                    "rules": [
+                     {
+                      "branch": "1.2.1.3",
+                      "name": "(hide 2)",
                       "type": "proof-command",
                       "rules": []
                      },
                      {
-                      "branch": "1.2.1.2",
+                      "branch": "1.2.1.3",
                       "name": "(GRIND)",
                       "type": "proof-command",
                       "rules": []
@@ -14272,31 +14046,13 @@
                 "rules": [
                  {
                   "branch": "1.2.2",
-                  "name": "(TYPEPRED \"x!2\")",
+                  "name": "(hide -)",
                   "type": "proof-command",
                   "rules": []
                  },
                  {
                   "branch": "1.2.2",
-                  "name": "(LEMMA \"sink_permutes\")",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.2.2",
-                  "name": "(INST -1 \"x!1\" \"x!2\" \"length(x!1) -1\")",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.2.2",
-                  "name": "(HIDE -2 3)",
-                  "type": "proof-command",
-                  "rules": []
-                 },
-                 {
-                  "branch": "1.2.2",
-                  "name": "(GRIND)",
+                  "name": "(rewrite \"sink_permutes\")",
                   "type": "proof-command",
                   "rules": []
                  }
@@ -14317,13 +14073,13 @@
         "rules": [
          {
           "branch": "2",
-          "name": "(HIDE -1 2)",
+          "name": "(hide -1 2)",
           "type": "proof-command",
           "rules": []
          },
          {
           "branch": "2",
-          "name": "(GRIND)",
+          "name": "(grind)",
           "type": "proof-command",
           "rules": []
          }
@@ -14336,13 +14092,13 @@
         "rules": [
          {
           "branch": "3",
-          "name": "(HIDE 2)",
+          "name": "(hide 2)",
           "type": "proof-command",
           "rules": []
          },
          {
           "branch": "3",
-          "name": "(GRIND)",
+          "name": "(grind)",
           "type": "proof-command",
           "rules": []
          }
