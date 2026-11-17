@@ -16,6 +16,13 @@
 %%%     (length, permutations), then by the heap/sorting
 %%%     properties and, at the end, the main correctness result.
 %%%   - New proofs of sink_permutes and sink_length.
+%%%   - November 17, 2026: new proofs of sink_stable,
+%%%     sink_in_stable, sink_interval_children_stable (now
+%%%     without induction), is_heap_from_to, heapsort_aux_psorts
+%%%     and heapsort_works. Each proof first establishes, with
+%%%     CASE, a few labeled auxiliary facts that are proved once
+%%%     and reused, which removes the duplicated branches of
+%%%     the previous proofs.
 %%% Previous modification:  May 06, 2020
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
