@@ -179,7 +179,7 @@ heapsort_aux_psorts : LEMMA
          (psorted(h)(n+1,length(h)-1) AND
        	 is_p_heap(h)(0,n) AND
          FORALL (i : below[n+1]) : leq(h(i), h(n+1)))
-	 => is_sorted?(heapsort_aux(h)(n))%(0,length(h) - 1)
+	 => is_sorted?(heapsort_aux(h)(n))
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
