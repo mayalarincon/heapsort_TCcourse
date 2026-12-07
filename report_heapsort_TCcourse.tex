@@ -1,0 +1,373 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=*}
+\setlist[description]{nosep,leftmargin=1.5em}
+
+\newcommand{\cmd}[1]{\texttt{#1}}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\title{Legible Proofs for Heapsort in PVS:\\
+Eliminating Redundancies in the NASA Library Proofs\\
+with an LLM Agent in the Loop}
+
+\author{%
+\todo{Student name 1}\and
+\todo{Student name 2}\and
+\todo{Student name 3}\and
+Mauricio Ayala-Rinc\'on\\[1ex]
+\small Departamento de Ci\^encia da Computa\c{c}\~ao, Universidade de Bras\'ilia\\
+\small Course \emph{T\'opicos em Computa\c{c}\~ao} (Topics in Computation), semester 2026.2}
+
+\date{December 2, 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent
+The NASA PVS library \cmd{sorting} contains a formal verification of heapsort developed by members of the Grupo de Teoria da
+Computa\c{c}\~ao (GTC) of the Universidade de Bras\'ilia. Its proofs are correct but hard to read: the key invariant of the
+algorithm, \cmd{is\_heap\_from\_to}, takes 986 proof commands and 218 branches, most of which repeat the same reasoning. During
+about four weeks of the course \emph{Topics in Computation} (October 21 -- December 2, 2026) we rewrote the proofs of the
+theory \cmd{heapsort} with the goal of making them legible while removing redundancy. We worked in VS Code with the PVS
+extension and its integration with LLM agents, which lets an agent (Claude Opus 5.5) run PVS proof commands while we decide
+the proof discipline. All 58 formulas of the theory remain proved. The 13 lemma proofs shrank from 1\,860 to 1\,115 proof
+commands ($-40\%$) and from 451 to 277 branches ($-39\%$), the number of \cmd{grind} calls fell from 364 to 116, and the
+proof of \cmd{is\_heap\_from\_to} went from 986 to 404 commands. All final proofs use atomic proof commands only, and each
+one is organized around a few named auxiliary facts. We describe the discipline we adopted, how the work evolved, what the
+interaction with the agent contributed and where it needed correction, and how many tokens it used.
+\end{abstract}
+
+\tableofcontents
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+\paragraph{Origin of the theory.}
+The theory \cmd{heapsort} was written in 2015 as a project of the courses \emph{Computational Logic} (A and D) at the
+Universidade de Bras\'ilia, and was later maintained by M.~Ayala-Rinc\'on, A.~A.~Almeida and F.~L.~C.~de~Moura (last change
+May 6, 2020). It belongs to the \cmd{sorting} library of NASALib~\cite{nasalib}, which also verifies other sorting algorithms
+over finite sequences. Heapsort itself is due to Williams~\cite{Williams64}; the textbook presentation we follow is that of
+Cormen et al.~\cite{CLRS}.
+
+\paragraph{The problem.}
+The original proofs were found interactively, branch by branch, and were kept as found. Many branches redo the same
+argument: the same definitions are expanded, the same facts about the greatest child of a node are derived again, and many
+goals are closed by \cmd{grind} applied to large sequents. The proofs are correct, but a reader cannot follow them, and a
+small change in a definition breaks them in many places at once.
+
+\paragraph{Objective.}
+The objective of the course project was to present \emph{legible} proofs, starting from the original ones. Concretely, we
+wanted to remove redundant branches and repeated steps, but not at the price of making the proof scripts opaque. Shorter
+is not always more legible: a proof that hides its argument inside one call to a strategy is short and unreadable.
+
+\paragraph{Environment.}
+We used PVS~\cite{PVS92} with NASALib in VS Code, through the VSCode-PVS extension~\cite{VSCodePVS} and the integration of
+PVS with LLM agents developed by Nikson \todo{surname}, which exposes PVS to the agent as a Model Context Protocol (MCP) server.
+Through it the agent (Claude Opus 5.5, used from Claude Code) can typecheck files, start proofs, apply proof commands and
+read the resulting sequents, run whole theories and evaluate specifications with PVSio. The same proof session is
+visible in the editor, so we could watch, undo or continue what the agent did.
+
+\paragraph{Contents.}
+Section~\ref{sec:theory} summarizes the theory. Section~\ref{sec:discipline} states the proof discipline we adopted.
+Section~\ref{sec:timeline} describes how the work evolved over the four weeks, and Section~\ref{sec:results} measures the
+result. Section~\ref{sec:keylemma} looks at the key lemma in detail. Section~\ref{sec:agent} discusses the interaction with
+the agent and Section~\ref{sec:cost} its computational cost. Section~\ref{sec:conclusions} concludes.
+
+%=====================================================================
+\section{The theory \texttt{heapsort}}\label{sec:theory}
+%=====================================================================
+
+The theory is parameterized by a type \cmd{T} and a total preorder \cmd{leq} on \cmd{T}. It imports
+\cmd{sorting@sorting\_seq}, which defines sortedness, permutations of finite sequences, partial heaps \cmd{is\_p\_heap} and the
+indices \cmd{ind\_lc}, \cmd{ind\_rc} and \cmd{ind\_gc} of the left, right and greatest child of a node. Heaps are finite
+sequences, with the children of position $k$ at positions $2k+1$ and $2k+2$. During the course we reorganized the theory into
+four sections, one per function. In each section the definition comes first, then its basic properties (length,
+permutation), then the heap or sorting properties, and finally the main result of the section:
+
+\begin{description}
+\item[\cmd{sink}] lets the key at position $i$ descend in the range $[i,n]$, swapping it with its greatest child, until it is
+  not smaller than its children. Its lemmas are \cmd{sink\_length}, \cmd{sink\_permutes}, the stability lemmas
+  \cmd{sink\_stable}, \cmd{sink\_in\_stable} and \cmd{sink\_interval\_children\_stable}, and the key invariant
+  \[\cmd{is\_heap\_from\_to}:\quad \cmd{is\_p\_heap}(h)(i+1,j)\ \Rightarrow\ \cmd{is\_p\_heap}(\cmd{sink}(h)(i,j))(i,j),\]
+  that is, sinking node $i$ extends a heap on $[i+1,j]$ to a heap on $[i,j]$.
+\item[\cmd{heapify}] builds a heap bottom-up, sinking the nodes from the last parent down to the root
+  (\cmd{heapify\_length}, \cmd{heapify\_permutes}, \cmd{heapify\_heapifies}). We added to the specification a comment that
+  explains what \cmd{heapify} does, how, and why it works.
+\item[\cmd{heapsort\_aux}] repeatedly swaps the root with the last position of the heap and sinks the new root
+  (\cmd{heapsort\_aux\_length}, \cmd{heapsort\_aux\_permutes}, \cmd{heapsort\_aux\_psorts}).
+\item[\cmd{heapsort}] composes both. The main theorem \cmd{heapsort\_works} states that \cmd{heapsort}$(h)$ is sorted and is a
+  permutation of $h$.
+\end{description}
+
+\noindent
+The theory has 58 formulas, 13 lemmas and 45 type-correctness conditions (TCCs), and all of them are proved. Only the proofs of
+the 13 lemmas were changed; the TCC proofs were kept.
+
+%=====================================================================
+\section{The proof discipline}\label{sec:discipline}
+%=====================================================================
+
+The discipline was not fixed in advance; it emerged during the course, and some steps were taken back
+(Section~\ref{sec:timeline}). In its final form it has six rules.
+
+\begin{enumerate}
+\item \textbf{Prove shared facts once.} At the start of a proof, each fact that several branches need is stated with
+  \cmd{case}, proved once, and given a name with \cmd{label}, e.g.\ \cmd{gcf} (properties of the greatest child) or
+  \cmd{parent}. Later branches use it with \cmd{lemma}/\cmd{inst} or by referring to the label, instead of deriving it again.
+\item \textbf{Atomic commands only.} Every step is a single proof command, and every branch of the proof tree is explicit. No
+  strategy combinators (\cmd{then}, \cmd{spread}, \cmd{branch}, \cmd{try}, \cmd{repeat}, \cmd{apply}) are used, so the
+  reader sees in the proof tree exactly the case analysis of the mathematical proof.
+\item \textbf{Explain the structure.} \cmd{comment} commands state what each auxiliary fact says and which case a branch
+  handles.
+\item \textbf{Small goals for \cmd{grind}.} \cmd{grind} is used only on goals from which the irrelevant formulas have been
+  hidden (\cmd{hide}, \cmd{hide-all-but}), so that it is clear which hypotheses close the goal and the proof does not depend on
+  a heavy search.
+\item \textbf{Merge expansions.} Consecutive expansions of definitions in the same sequent (\cmd{left\_child},
+  \cmd{right\_child}, \cmd{is\_parent}, \cmd{both\_childs}, \cmd{one\_child}, \cmd{ind\_lc}, \cmd{ind\_rc}, \cmd{geq},
+  \cmd{converse}, \cmd{swap}) are merged into one \cmd{expand*}.
+\item \textbf{Auto-rewrite of \cmd{finseq\_appl}.} Proofs that use \cmd{finseq\_appl} (the application $h(k)$ of a finite
+  sequence) start with \cmd{(auto-rewrite "finseq\_appl")}, which makes all the explicit \cmd{(expand "finseq\_appl")} steps
+  unnecessary.
+\end{enumerate}
+
+%=====================================================================
+\section{How the work evolved}\label{sec:timeline}
+%=====================================================================
+
+Table~\ref{tab:timeline} lists the main steps. The dates of Oct 26 and Nov 4 are class meetings; the others are working
+sessions with the agent.
+
+\begin{table}[ht]
+\centering
+\caption{Timeline of the project.}\label{tab:timeline}
+\small
+\begin{tabular}{@{}l p{0.78\textwidth}@{}}
+\toprule
+Date & Step \\
+\midrule
+Oct 7--19 & Repository created. Original files taken from NASALib and adapted to the current library layout (\cmd{sorting@}
+  imports). \\
+Oct 21 & Theory reorganized into four sections; comment on \cmd{heapify} added to the specification; all proofs closed again;
+  first analysis of the redundant branches of \cmd{is\_heap\_from\_to}. \\
+Oct 26 & (Class) New, illustrative proofs of \cmd{sink\_length} and \cmd{sink\_permutes}. \\
+Nov 4 & (Class) Shorter proofs of \cmd{heapify\_length} and \cmd{heapify\_permutes}. \\
+Nov 17 & Restructuring by preliminary \cmd{case} commands: \cmd{is\_heap\_from\_to} first proves labeled auxiliary facts and
+  reuses them. Then the same method was applied to \cmd{sink\_stable}, \cmd{sink\_in\_stable},
+  \cmd{sink\_interval\_children\_stable} (now without induction), \cmd{heapsort\_aux\_psorts} and \cmd{heapsort\_works}. These
+  versions were very compact but used strategy combinators. \\
+Nov 30 & The combinators were rejected as illegible: the six proofs were rewritten with atomic commands only. Trivial
+  cases of \cmd{heapsort\_aux\_psorts} ($x_2=0$ and $x_2=1$) closed by hiding the irrelevant formulas and applying
+  \cmd{grind}. Repeated expansions merged into \cmd{expand*}. \cmd{sink\_permutes} and \cmd{heapify\_heapifies} start with
+  \cmd{(auto-rewrite "finseq\_appl")}. \\
+Dec 2 & \cmd{(auto-rewrite "finseq\_appl")} also at the start of \cmd{is\_heap\_from\_to}; the 13 expansions of
+  \cmd{finseq\_appl} dropped; one rewriting with \cmd{sink\_stable}, which no longer matched, replaced by an explicit
+  \cmd{lemma}/\cmd{inst}. Afterwards, two unnecessary \cmd{lift-if} steps were removed in the editor. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two turns in this history are worth noting. On Nov 17 the agent produced versions that were far shorter (the proof of
+\cmd{is\_heap\_from\_to} had 68 atomic commands inside 35 combinators and only 6 visible branches). They were short because
+the case analysis was hidden inside \cmd{then}/\cmd{spread}/\cmd{apply}, so the proof tree no longer showed the argument. We
+decided that this was the opposite of legibility, and on Nov 30 the proofs were rewritten with atomic commands, keeping the
+auxiliary facts. The second turn is the gradual removal of mechanical noise (repeated expansions, \cmd{finseq\_appl}), which
+does not change the structure of the proofs but makes each step readable.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+%=====================================================================
+
+Table~\ref{tab:sizes} compares the original proofs (as taken from NASALib) with the current default proofs in
+\cmd{heapsort.prf}. \emph{Commands} counts the proof steps, not counting \cmd{comment} and \cmd{label}, which are annotations;
+\emph{branches} counts the leaves of the proof tree, that is, the goals closed separately. The previous versions of each
+proof are kept in \cmd{heapsort.prf} as alternative proofs.
+
+\begin{table}[ht]
+\centering
+\caption{Size of the lemma proofs, original (NASALib) and final.}\label{tab:sizes}
+\small
+\begin{tabular}{@{}l rr rr rr rr@{}}
+\toprule
+& \multicolumn{2}{c}{Commands} & \multicolumn{2}{c}{Branches} & \multicolumn{2}{c}{\cmd{grind}} & \multicolumn{2}{c}{Expansions} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Lemma & orig. & final & orig. & final & orig. & final & orig. & final \\
+\midrule
+\cmd{sink\_length}                    &  14 &  22 &   5 &  5 &   4 &  4 &   2 &  3 \\
+\cmd{sink\_permutes}                  &  27 &  33 &   8 &  8 &   6 &  5 &   4 &  8 \\
+\cmd{sink\_stable}                    & 142 &  65 &  51 & 20 &  46 &  4 &  21 &  5 \\
+\cmd{sink\_in\_stable}                &  92 &  80 &  22 & 21 &  11 &  4 &   6 & 11 \\
+\cmd{sink\_interval\_children\_stable} &  98 &  53 &  21 & 12 &  20 &  4 &  22 & 10 \\
+\cmd{is\_heap\_from\_to}              & 986 & 404 & 218 & 94 & 190 & 34 & 234 & 46 \\
+\cmd{heapify\_length}                 &  48 &  36 &  11 &  8 &  10 &  4 &   2 &  2 \\
+\cmd{heapify\_permutes}               &  50 &  35 &  11 &  8 &   8 &  7 &   4 &  2 \\
+\cmd{heapify\_heapifies}              &  74 &  70 &  20 & 20 &  19 & 19 &   9 &  4 \\
+\cmd{heapsort\_aux\_length}           &  19 &  19 &   5 &  5 &   2 &  2 &   3 &  3 \\
+\cmd{heapsort\_aux\_permutes}         &  28 &  28 &   5 &  5 &   3 &  3 &   3 &  3 \\
+\cmd{heapsort\_aux\_psorts}           & 182 & 121 &  55 & 40 &  34 & 13 &  32 & 15 \\
+\cmd{heapsort\_works}                 & 100 & 149 &  19 & 31 &  11 & 13 &  11 & 17 \\
+\midrule
+Total                                 & 1\,860 & 1\,115 & 451 & 277 & 364 & 116 & 353 & 129 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+In total, the proofs have $40\%$ fewer commands and $39\%$ fewer branches. The 99 explicit expansions of \cmd{finseq\_appl}
+are gone, and \cmd{grind} is used 116 times instead of 364, always on small sequents. The final proofs contain 43
+\cmd{comment} and 32 \cmd{label} commands, which did not exist in the original. The largest gains are in the proofs that had
+the most repetition: \cmd{is\_heap\_from\_to} ($-59\%$ commands, $-57\%$ branches), \cmd{sink\_stable} ($-54\%$) and
+\cmd{sink\_interval\_children\_stable} ($-46\%$).
+
+Three proofs grew, on purpose. \cmd{sink\_length} and \cmd{sink\_permutes} were rewritten in class as illustrative proofs,
+with comments and explicit names (\cmd{name-replace}) for the intermediate sequences, so they show each step of the induction
+instead of relying on a single \cmd{grind}. \cmd{heapsort\_works} proves its auxiliary facts explicitly, with 31 branches
+instead of 19, because the original proof combined them in a few long branches that were hard to follow. Size alone is
+therefore not the measure of the project; the measure is that every branch corresponds to a step of the mathematical
+argument and no argument appears twice.
+
+The proof depth (the longest path from the root to a leaf) did not decrease (total 288 before, 299 after): the auxiliary
+facts are proved at the start, one after the other, which makes the main line of the proof longer but each branch shorter.
+
+%=====================================================================
+\section{A closer look at \texttt{is\_heap\_from\_to}}\label{sec:keylemma}
+%=====================================================================
+
+The original proof of the key invariant expands \cmd{sink}, splits on its two cases and then, in each of dozens of
+sub-cases, expands the heap definitions, \cmd{finseq\_appl} and \cmd{swap} again and proves again what the greatest child of a
+node is. The final proof has the following structure.
+
+\begin{enumerate}
+\item \cmd{(auto-rewrite "finseq\_appl")}, then induction on $j-i$ (\cmd{measure-induct+}), with the labels \cmd{ih} for the
+  induction hypothesis and \cmd{hyp} for $\cmd{is\_p\_heap}(h)(i+1,j)$.
+\item Six auxiliary facts, each stated with \cmd{case}, proved once and labeled:
+  \begin{description}
+  \item[P1 \cmd{gcf}] for a parent $m$, $\cmd{ind\_gc}(h)(j,m)$ is its left or right child and is not smaller than either child;
+  \item[P2 \cmd{refl}, P3 \cmd{trans}, P4 \cmd{dich}] reflexivity, transitivity and dichotomy of \cmd{geq};
+  \item[P5 \cmd{parent}] a node with a child in the range is a parent;
+  \item[P6 \cmd{node}] the heap property at a node, in a form ready for instantiation.
+  \end{description}
+\item \textbf{Case 1}, the key at $i$ is smaller than its greatest child $k$ and is swapped. Three more facts are proved
+  first: S1 (\cmd{sw}) describes the sequence after the swap, S2 (\cmd{f2}) applies the induction hypothesis to it, and S3
+  (\cmd{sgb}) bounds the keys below $k$. Then part (A) shows the heap property at $i$ and part (B) at the nodes of $[i+1,j]$;
+  in (B), the lemma \cmd{sink\_stable} is used with an explicit \cmd{lemma}/\cmd{inst}.
+\item \textbf{Case 2}, no swap: the result follows directly from \cmd{hyp} and P1.
+\end{enumerate}
+
+\noindent
+This is the structure of the textbook argument, and the proof tree follows it: someone who knows the paper proof can find
+each part in the PVS proof by its comment and labels.
+
+%=====================================================================
+\section{Working with the agent}\label{sec:agent}
+%=====================================================================
+
+\paragraph{Division of work.}
+The decisions about \emph{how} the proofs should look were ours: the preliminary use of \cmd{case} to remove redundant
+branches, the rejection of combinators, hiding formulas before \cmd{grind} in the trivial cases of
+\cmd{heapsort\_aux\_psorts}, merging the expansions, and using \cmd{auto-rewrite} for \cmd{finseq\_appl}. The agent did the
+labour that makes such decisions affordable: finding which facts were proved repeatedly, stating them, replaying hundreds of
+commands, repairing the branches that broke, and checking each version with PVS. Without it, rewriting a 986-step proof
+several times in a few weeks would not have been realistic in a course.
+
+\paragraph{Where the agent needed correction.}
+\begin{itemize}
+\item It optimized for size when not told otherwise, which produced the compact combinator proofs of Nov 17. Legibility had to
+  be stated as an explicit rule (atomic commands only).
+\item It sometimes took a request more broadly than meant. Asked to change one proof, it once changed the proof files
+  globally; the files were restored and the change was redone on that proof only.
+\item The VS Code extension keeps two proof files (\cmd{.prf} and the JSON \cmd{.jprf}) and rewrites them when a session ends
+  or a theory is run. An early run reported success because the old proof in \cmd{.jprf} was replayed, not the new one. The
+  reliable method was to replay the new proof in a single prover session until \emph{Q.E.D.}, and only then install it in both
+  files.
+\end{itemize}
+
+\paragraph{A typical technical issue.}
+After \cmd{(auto-rewrite "finseq\_appl")}, terms $h(k)$ appear as \cmd{h`seq(k)}, and a \cmd{rewrite} with a lemma stated in
+terms of $h(k)$ (\cmd{sink\_stable}) no longer matches. The fix was to introduce the lemma with \cmd{lemma} and instantiate it
+explicitly with \cmd{inst}, which is also more legible, since it shows which instance of the lemma is used.
+
+%=====================================================================
+\section{Computational cost}\label{sec:cost}
+%=====================================================================
+
+Table~\ref{tab:tokens} gives the tokens used by the agent in the sessions on this theory. The figures come from the usage
+records of the session transcripts; each model call is counted once, and periods spent on unrelated tasks in the same
+sessions are excluded. The class meetings of Oct 26 and Nov 4 are not included, except for the part of Oct 26 done with the
+agent. \emph{Input} includes the tokens read from the prompt cache. They are about $98\%$ of the input: every call re-reads the
+accumulated conversation (the proof files and the PVS outputs it contains), which is why the input is so much larger than the
+output.
+
+\begin{table}[ht]
+\centering
+\caption{Tokens used by the agent.}\label{tab:tokens}
+\small
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Period & Model calls & Output tokens & Input tokens \\
+\midrule
+Oct 21--26: reorganization, first simplifications & 109 &  84\,685 &  24\,448\,075 \\
+Nov 17: restructuring with auxiliary facts         & 205 & 182\,262 & 119\,481\,259 \\
+Nov 30: atomic commands, \cmd{expand*}, \cmd{auto-rewrite} & 91 &  71\,742 &  77\,282\,431 \\
+Dec 2: \cmd{auto-rewrite} in \cmd{is\_heap\_from\_to}  & 106 &  93\,954 &  33\,497\,499 \\
+\midrule
+Total & 511 & 432\,643 & 254\,709\,264 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+The Nov 17 session was the most expensive: it produced the restructured proofs of six lemmas, and its long context (large
+proof scripts and sequents) made every call costly. The cost of writing this report is not included.
+
+%=====================================================================
+\section{Conclusions}\label{sec:conclusions}
+%=====================================================================
+
+In four weeks, the course turned the heapsort proofs of the NASA library into proofs that a reader can follow: each proof
+first states and proves the facts it needs, then follows the case analysis of the mathematical argument with atomic
+commands and comments. The proofs are $40\%$ smaller overall and $59\%$ smaller for the key invariant, but the more important
+change is that no argument is repeated and every branch has a reason to exist.
+
+The experience also says something about proving with an LLM agent. The agent makes large-scale proof refactoring cheap, but
+it does not know what a legible proof is unless it is told; the discipline of Section~\ref{sec:discipline} came from us, and
+it had to be made explicit, sometimes after seeing what the agent produced without it. Checking every result with PVS
+remained essential, both for the proofs and for the state of the proof files.
+
+\paragraph{Next steps.}
+\begin{itemize}
+\item Run the whole theory again to record a proof summary for the current default proof of \cmd{is\_heap\_from\_to}
+  (\cmd{is\_heap\_from\_to-22}, the version without the two \cmd{lift-if} steps).
+\item Apply the same discipline to the other theories of the \cmd{sorting} library.
+\item Contribute the new proofs to NASALib.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{CLRS} T.~H.~Cormen, C.~E.~Leiserson, R.~L.~Rivest, C.~Stein.
+  \emph{Introduction to Algorithms}. MIT Press.
+\bibitem{VSCodePVS} P.~Masci, C.~A.~Mu\~noz.
+  An integrated development environment for the Prototype Verification System.
+  In \emph{Proc.\ F-IDE 2019}, EPTCS 310, pp.~35--49, 2019.
+\bibitem{nasalib} NASA PVS Library (NASALib), theory collection \cmd{sorting}.
+  \url{https://github.com/nasa/pvslib/tree/master/sorting}.
+\bibitem{PVS92} S.~Owre, J.~M.~Rushby, N.~Shankar.
+  PVS: A prototype verification system.
+  In \emph{Proc.\ CADE-11}, LNAI 607, pp.~748--752. Springer, 1992.
+\bibitem{Williams64} J.~W.~J.~Williams.
+  Algorithm 232: Heapsort.
+  \emph{Communications of the ACM}, 7(6):347--348, 1964.
+\end{thebibliography}
+
+\end{document}

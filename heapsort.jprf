@@ -3983,6 +3983,12 @@
     "rules": [
      {
       "branch": "",
+      "name": "(AUTO-REWRITE \"finseq_appl\")",
+      "type": "proof-command",
+      "rules": []
+     },
+     {
+      "branch": "",
       "name": "(MEASURE-INDUCT+ \"j-i\" (\"h\" \"i\" \"j\"))",
       "type": "proof-command",
       "rules": [
@@ -4286,19 +4292,6 @@
                                                       "name": "(SPLIT \"node\")",
                                                       "type": "proof-command",
                                                       "rules": [
-                                                       {
-                                                        "branch": "1.1.1.1.1.1.1.1.1.1.1.1.1",
-                                                        "name": "(1.1.1.1.1.1.1.1.1.1.1.1.1)",
-                                                        "type": "proof-branch",
-                                                        "rules": [
-                                                         {
-                                                          "branch": "1.1.1.1.1.1.1.1.1.1.1.1.1",
-                                                          "name": "(PROPAX)",
-                                                          "type": "proof-command",
-                                                          "rules": []
-                                                         }
-                                                        ]
-                                                       },
                                                        {
                                                         "branch": "1.1.1.1.1.1.1.1.1.1.1.1.2",
                                                         "name": "(1.1.1.1.1.1.1.1.1.1.1.1.2)",
@@ -4796,7 +4789,13 @@
                                                          },
                                                          {
                                                           "branch": "1.1.1.1.1.1.1.1.1.1.1.1.3",
-                                                          "name": "(REWRITE \"sink_stable\" 1 :DIR RL :SUBST (\"k\" \"x!2\"))",
+                                                          "name": "(LEMMA \"sink_stable\")",
+                                                          "type": "proof-command",
+                                                          "rules": []
+                                                         },
+                                                         {
+                                                          "branch": "1.1.1.1.1.1.1.1.1.1.1.1.3",
+                                                          "name": "(INST - \"swap(x!1)(x!2, ind_gc(x!1)(x!3, x!2))\" \"ind_gc(x!1)(x!3, x!2)\" \"x!3\" \"x!2\")",
                                                           "type": "proof-command",
                                                           "rules": [
                                                            {
@@ -4824,7 +4823,7 @@
                                                              },
                                                              {
                                                               "branch": "1.1.1.1.1.1.1.1.1.1.1.1.3.1",
-                                                              "name": "(EXPAND* \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                              "name": "(EXPAND* \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                               "type": "proof-command",
                                                               "rules": []
                                                              },
@@ -4861,7 +4860,7 @@
                                                              },
                                                              {
                                                               "branch": "1.1.1.1.1.1.1.1.1.1.1.1.3.2",
-                                                              "name": "(EXPAND* \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                              "name": "(EXPAND* \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                               "type": "proof-command",
                                                               "rules": []
                                                              },
@@ -4898,7 +4897,7 @@
                                                              },
                                                              {
                                                               "branch": "1.1.1.1.1.1.1.1.1.1.1.1.3.3",
-                                                              "name": "(EXPAND* \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                              "name": "(EXPAND* \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                               "type": "proof-command",
                                                               "rules": []
                                                              },
@@ -5071,13 +5070,7 @@
                                                              },
                                                              {
                                                               "branch": "1.1.1.1.1.1.1.1.1.1.2.1.1.1",
-                                                              "name": "(EXPAND* \"geq\" \"gt\" \"lt\" \"converse\" \"swap\" \"finseq_appl\" \"ind_lc\" \"ind_rc\")",
-                                                              "type": "proof-command",
-                                                              "rules": []
-                                                             },
-                                                             {
-                                                              "branch": "1.1.1.1.1.1.1.1.1.1.2.1.1.1",
-                                                              "name": "(LIFT-IF)",
+                                                              "name": "(EXPAND* \"geq\" \"gt\" \"lt\" \"converse\" \"swap\" \"ind_lc\" \"ind_rc\")",
                                                               "type": "proof-command",
                                                               "rules": []
                                                              },
@@ -5108,13 +5101,7 @@
                                                              },
                                                              {
                                                               "branch": "1.1.1.1.1.1.1.1.1.1.2.1.1.2",
-                                                              "name": "(EXPAND* \"swap\" \"finseq_appl\" \"ind_lc\" \"ind_rc\")",
-                                                              "type": "proof-command",
-                                                              "rules": []
-                                                             },
-                                                             {
-                                                              "branch": "1.1.1.1.1.1.1.1.1.1.2.1.1.2",
-                                                              "name": "(LIFT-IF)",
+                                                              "name": "(EXPAND* \"swap\" \"ind_lc\" \"ind_rc\")",
                                                               "type": "proof-command",
                                                               "rules": []
                                                              },
@@ -5207,7 +5194,7 @@
                                                                         "rules": [
                                                                          {
                                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.1.2.1.1.1.1",
-                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                                           "type": "proof-command",
                                                                           "rules": []
                                                                          },
@@ -5226,7 +5213,7 @@
                                                                         "rules": [
                                                                          {
                                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.1.2.1.1.1.2",
-                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                                           "type": "proof-command",
                                                                           "rules": []
                                                                          },
@@ -5245,7 +5232,7 @@
                                                                         "rules": [
                                                                          {
                                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.1.2.1.1.1.3",
-                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                                           "type": "proof-command",
                                                                           "rules": []
                                                                          },
@@ -5284,7 +5271,7 @@
                                                                         "rules": [
                                                                          {
                                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.1.2.1.1.2.1",
-                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                                           "type": "proof-command",
                                                                           "rules": []
                                                                          },
@@ -5303,7 +5290,7 @@
                                                                         "rules": [
                                                                          {
                                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.1.2.1.1.2.2",
-                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                                           "type": "proof-command",
                                                                           "rules": []
                                                                          },
@@ -5322,7 +5309,7 @@
                                                                         "rules": [
                                                                          {
                                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.1.2.1.1.2.3",
-                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                                          "name": "(EXPAND* \"left_child\" \"right_child\" \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                                           "type": "proof-command",
                                                                           "rules": []
                                                                          },
@@ -5361,7 +5348,7 @@
                                                                  },
                                                                  {
                                                                   "branch": "1.1.1.1.1.1.1.1.1.1.2.1.2.1.2",
-                                                                  "name": "(EXPAND* \"geq\" \"converse\" \"swap\" \"finseq_appl\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
+                                                                  "name": "(EXPAND* \"geq\" \"converse\" \"swap\" \"is_parent\" \"both_childs\" \"one_child\" \"ind_lc\" \"ind_rc\")",
                                                                   "type": "proof-command",
                                                                   "rules": []
                                                                  },
@@ -5534,12 +5521,6 @@
                                                           "name": "(EXPAND \"sink\" 1 1)",
                                                           "type": "proof-command",
                                                           "rules": []
-                                                         },
-                                                         {
-                                                          "branch": "1.1.1.1.1.1.1.1.1.1.2.2.2",
-                                                          "name": "(PROPAX)",
-                                                          "type": "proof-command",
-                                                          "rules": []
                                                          }
                                                         ]
                                                        },
@@ -5563,12 +5544,6 @@
                                                          {
                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.2.3",
                                                           "name": "(INST - \"(1 + x!3) / 2\")",
-                                                          "type": "proof-command",
-                                                          "rules": []
-                                                         },
-                                                         {
-                                                          "branch": "1.1.1.1.1.1.1.1.1.1.2.2.3",
-                                                          "name": "(GRIND :EXCLUDE \"sink\")",
                                                           "type": "proof-command",
                                                           "rules": []
                                                          }
@@ -5596,12 +5571,6 @@
                                                           "name": "(INST - \"(1 + x!3) / 2\")",
                                                           "type": "proof-command",
                                                           "rules": []
-                                                         },
-                                                         {
-                                                          "branch": "1.1.1.1.1.1.1.1.1.1.2.2.4",
-                                                          "name": "(GRIND :EXCLUDE \"sink\")",
-                                                          "type": "proof-command",
-                                                          "rules": []
                                                          }
                                                         ]
                                                        },
@@ -5625,12 +5594,6 @@
                                                          {
                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.2.5",
                                                           "name": "(INST - \"(1 + x!3) / 2\")",
-                                                          "type": "proof-command",
-                                                          "rules": []
-                                                         },
-                                                         {
-                                                          "branch": "1.1.1.1.1.1.1.1.1.1.2.2.5",
-                                                          "name": "(GRIND :EXCLUDE \"sink\")",
                                                           "type": "proof-command",
                                                           "rules": []
                                                          }
@@ -5658,12 +5621,6 @@
                                                           "name": "(INST - \"(1 + x!3) / 2\")",
                                                           "type": "proof-command",
                                                           "rules": []
-                                                         },
-                                                         {
-                                                          "branch": "1.1.1.1.1.1.1.1.1.1.2.2.6",
-                                                          "name": "(GRIND :EXCLUDE \"sink\")",
-                                                          "type": "proof-command",
-                                                          "rules": []
                                                          }
                                                         ]
                                                        },
@@ -5689,12 +5646,6 @@
                                                           "name": "(INST - \"(1 + x!3) / 2\")",
                                                           "type": "proof-command",
                                                           "rules": []
-                                                         },
-                                                         {
-                                                          "branch": "1.1.1.1.1.1.1.1.1.1.2.2.7",
-                                                          "name": "(GRIND :EXCLUDE \"sink\")",
-                                                          "type": "proof-command",
-                                                          "rules": []
                                                          }
                                                         ]
                                                        },
@@ -5718,12 +5669,6 @@
                                                          {
                                                           "branch": "1.1.1.1.1.1.1.1.1.1.2.2.8",
                                                           "name": "(INST - \"(1 + x!3) / 2\")",
-                                                          "type": "proof-command",
-                                                          "rules": []
-                                                         },
-                                                         {
-                                                          "branch": "1.1.1.1.1.1.1.1.1.1.2.2.8",
-                                                          "name": "(GRIND :EXCLUDE \"sink\")",
                                                           "type": "proof-command",
                                                           "rules": []
                                                          }
@@ -5755,12 +5700,6 @@
                                                       "name": "(INST - \"(1 + x!3) / 2\")",
                                                       "type": "proof-command",
                                                       "rules": []
-                                                     },
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.1.2.3",
-                                                      "name": "(GRIND :EXCLUDE \"sink\")",
-                                                      "type": "proof-command",
-                                                      "rules": []
                                                      }
                                                     ]
                                                    },
@@ -5784,12 +5723,6 @@
                                                      {
                                                       "branch": "1.1.1.1.1.1.1.1.1.1.2.4",
                                                       "name": "(INST - \"(1 + x!3) / 2\")",
-                                                      "type": "proof-command",
-                                                      "rules": []
-                                                     },
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.1.2.4",
-                                                      "name": "(GRIND :EXCLUDE \"sink\")",
                                                       "type": "proof-command",
                                                       "rules": []
                                                      }
@@ -5817,12 +5750,6 @@
                                                       "name": "(INST - \"(1 + x!3) / 2\")",
                                                       "type": "proof-command",
                                                       "rules": []
-                                                     },
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.1.2.5",
-                                                      "name": "(GRIND :EXCLUDE \"sink\")",
-                                                      "type": "proof-command",
-                                                      "rules": []
                                                      }
                                                     ]
                                                    },
@@ -5846,12 +5773,6 @@
                                                      {
                                                       "branch": "1.1.1.1.1.1.1.1.1.1.2.6",
                                                       "name": "(INST - \"(1 + x!3) / 2\")",
-                                                      "type": "proof-command",
-                                                      "rules": []
-                                                     },
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.1.2.6",
-                                                      "name": "(GRIND :EXCLUDE \"sink\")",
                                                       "type": "proof-command",
                                                       "rules": []
                                                      }
@@ -5879,12 +5800,6 @@
                                                       "name": "(INST - \"(1 + x!3) / 2\")",
                                                       "type": "proof-command",
                                                       "rules": []
-                                                     },
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.1.2.7",
-                                                      "name": "(GRIND :EXCLUDE \"sink\")",
-                                                      "type": "proof-command",
-                                                      "rules": []
                                                      }
                                                     ]
                                                    },
@@ -5908,12 +5823,6 @@
                                                      {
                                                       "branch": "1.1.1.1.1.1.1.1.1.1.2.8",
                                                       "name": "(INST - \"(1 + x!3) / 2\")",
-                                                      "type": "proof-command",
-                                                      "rules": []
-                                                     },
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.1.2.8",
-                                                      "name": "(GRIND :EXCLUDE \"sink\")",
                                                       "type": "proof-command",
                                                       "rules": []
                                                      }
@@ -5943,12 +5852,6 @@
                                                  {
                                                   "branch": "1.1.1.1.1.1.1.1.1.1.3",
                                                   "name": "(INST - \"(1 + x!3) / 2\")",
-                                                  "type": "proof-command",
-                                                  "rules": []
-                                                 },
-                                                 {
-                                                  "branch": "1.1.1.1.1.1.1.1.1.1.3",
-                                                  "name": "(GRIND :EXCLUDE \"sink\")",
                                                   "type": "proof-command",
                                                   "rules": []
                                                  }
@@ -5986,12 +5889,6 @@
                                                       "name": "(INST - \"(1 + x!3) / 2\")",
                                                       "type": "proof-command",
                                                       "rules": []
-                                                     },
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.1.4.1",
-                                                      "name": "(GRIND :EXCLUDE \"sink\")",
-                                                      "type": "proof-command",
-                                                      "rules": []
                                                      }
                                                     ]
                                                    },
@@ -6009,12 +5906,6 @@
                                                      {
                                                       "branch": "1.1.1.1.1.1.1.1.1.1.4.2",
                                                       "name": "(INST - \"(1 + x!3) / 2\")",
-                                                      "type": "proof-command",
-                                                      "rules": []
-                                                     },
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.1.4.2",
-                                                      "name": "(GRIND :EXCLUDE \"sink\")",
                                                       "type": "proof-command",
                                                       "rules": []
                                                      }
@@ -6054,19 +5945,6 @@
                                                   "name": "(SPLIT \"ih\")",
                                                   "type": "proof-command",
                                                   "rules": [
-                                                   {
-                                                    "branch": "1.1.1.1.1.1.1.1.1.2.1.1",
-                                                    "name": "(1.1.1.1.1.1.1.1.1.2.1.1)",
-                                                    "type": "proof-branch",
-                                                    "rules": [
-                                                     {
-                                                      "branch": "1.1.1.1.1.1.1.1.1.2.1.1",
-                                                      "name": "(PROPAX)",
-                                                      "type": "proof-command",
-                                                      "rules": []
-                                                     }
-                                                    ]
-                                                   },
                                                    {
                                                     "branch": "1.1.1.1.1.1.1.1.1.2.1.2",
                                                     "name": "(1.1.1.1.1.1.1.1.1.2.1.2)",
@@ -6223,12 +6101,6 @@
                                               "name": "(INST - \"(1 + x!3) / 2\")",
                                               "type": "proof-command",
                                               "rules": []
-                                             },
-                                             {
-                                              "branch": "1.1.1.1.1.1.1.1.1.3",
-                                              "name": "(GRIND :EXCLUDE \"sink\")",
-                                              "type": "proof-command",
-                                              "rules": []
                                              }
                                             ]
                                            },
@@ -6264,12 +6136,6 @@
                                                   "name": "(INST - \"(1 + x!3) / 2\")",
                                                   "type": "proof-command",
                                                   "rules": []
-                                                 },
-                                                 {
-                                                  "branch": "1.1.1.1.1.1.1.1.1.4.1",
-                                                  "name": "(GRIND :EXCLUDE \"sink\")",
-                                                  "type": "proof-command",
-                                                  "rules": []
                                                  }
                                                 ]
                                                },
@@ -6287,12 +6153,6 @@
                                                  {
                                                   "branch": "1.1.1.1.1.1.1.1.1.4.2",
                                                   "name": "(INST - \"(1 + x!3) / 2\")",
-                                                  "type": "proof-command",
-                                                  "rules": []
-                                                 },
-                                                 {
-                                                  "branch": "1.1.1.1.1.1.1.1.1.4.2",
-                                                  "name": "(GRIND :EXCLUDE \"sink\")",
                                                   "type": "proof-command",
                                                   "rules": []
                                                  }
@@ -6325,7 +6185,7 @@
                                          },
                                          {
                                           "branch": "1.1.1.1.1.1.1.1.2",
-                                          "name": "(EXPAND* \"swap\" \"finseq_appl\")",
+                                          "name": "(EXPAND* \"swap\")",
                                           "type": "proof-command",
                                           "rules": []
                                          },
@@ -6357,12 +6217,6 @@
                                          {
                                           "branch": "1.1.1.1.1.1.1.1.3",
                                           "name": "(INST - \"(1 + x!3) / 2\")",
-                                          "type": "proof-command",
-                                          "rules": []
-                                         },
-                                         {
-                                          "branch": "1.1.1.1.1.1.1.1.3",
-                                          "name": "(GRIND :EXCLUDE \"sink\")",
                                           "type": "proof-command",
                                           "rules": []
                                          }
@@ -6430,26 +6284,13 @@
                                           "type": "proof-command",
                                           "rules": [
                                            {
-                                            "branch": "1.1.1.1.1.1.1.2.2.1",
-                                            "name": "(1.1.1.1.1.1.1.2.2.1)",
-                                            "type": "proof-branch",
-                                            "rules": [
-                                             {
-                                              "branch": "1.1.1.1.1.1.1.2.2.1",
-                                              "name": "(PROPAX)",
-                                              "type": "proof-command",
-                                              "rules": []
-                                             }
-                                            ]
-                                           },
-                                           {
                                             "branch": "1.1.1.1.1.1.1.2.2.2",
                                             "name": "(1.1.1.1.1.1.1.2.2.2)",
                                             "type": "proof-branch",
                                             "rules": [
                                              {
                                               "branch": "1.1.1.1.1.1.1.2.2.2",
-                                              "name": "(PROPAX)",
+                                              "name": "(SPLIT \"node\")",
                                               "type": "proof-command",
                                               "rules": []
                                              }
@@ -6579,12 +6420,6 @@
                                       "name": "(INST - \"(1 + x!3) / 2\")",
                                       "type": "proof-command",
                                       "rules": []
-                                     },
-                                     {
-                                      "branch": "1.1.1.1.1.1.1.3",
-                                      "name": "(GRIND :EXCLUDE \"sink\")",
-                                      "type": "proof-command",
-                                      "rules": []
                                      }
                                     ]
                                    },
@@ -6608,12 +6443,6 @@
                                      {
                                       "branch": "1.1.1.1.1.1.1.4",
                                       "name": "(INST - \"(1 + x!3) / 2\")",
-                                      "type": "proof-command",
-                                      "rules": []
-                                     },
-                                     {
-                                      "branch": "1.1.1.1.1.1.1.4",
-                                      "name": "(GRIND :EXCLUDE \"sink\")",
                                       "type": "proof-command",
                                       "rules": []
                                      }
@@ -6715,12 +6544,6 @@
                                   "name": "(INST - \"(1 + x!3) / 2\")",
                                   "type": "proof-command",
                                   "rules": []
-                                 },
-                                 {
-                                  "branch": "1.1.1.1.1.1.3",
-                                  "name": "(GRIND :EXCLUDE \"sink\")",
-                                  "type": "proof-command",
-                                  "rules": []
                                  }
                                 ]
                                },
@@ -6744,12 +6567,6 @@
                                  {
                                   "branch": "1.1.1.1.1.1.4",
                                   "name": "(INST - \"(1 + x!3) / 2\")",
-                                  "type": "proof-command",
-                                  "rules": []
-                                 },
-                                 {
-                                  "branch": "1.1.1.1.1.1.4",
-                                  "name": "(GRIND :EXCLUDE \"sink\")",
                                   "type": "proof-command",
                                   "rules": []
                                  }
@@ -7128,12 +6945,6 @@
               "name": "(INST - \"(1 + x!3) / 2\")",
               "type": "proof-command",
               "rules": []
-             },
-             {
-              "branch": "1.3",
-              "name": "(GRIND :EXCLUDE \"sink\")",
-              "type": "proof-command",
-              "rules": []
              }
             ]
            },
@@ -7157,12 +6968,6 @@
              {
               "branch": "1.4",
               "name": "(INST - \"(1 + x!3) / 2\")",
-              "type": "proof-command",
-              "rules": []
-             },
-             {
-              "branch": "1.4",
-              "name": "(GRIND :EXCLUDE \"sink\")",
               "type": "proof-command",
               "rules": []
              }
@@ -7190,12 +6995,6 @@
               "name": "(INST - \"(1 + x!3) / 2\")",
               "type": "proof-command",
               "rules": []
-             },
-             {
-              "branch": "1.5",
-              "name": "(GRIND :EXCLUDE \"sink\")",
-              "type": "proof-command",
-              "rules": []
              }
             ]
            },
@@ -7219,12 +7018,6 @@
              {
               "branch": "1.6",
               "name": "(INST - \"(1 + x!3) / 2\")",
-              "type": "proof-command",
-              "rules": []
-             },
-             {
-              "branch": "1.6",
-              "name": "(GRIND :EXCLUDE \"sink\")",
               "type": "proof-command",
               "rules": []
              }

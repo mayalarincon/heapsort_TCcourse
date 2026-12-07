@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{fancyvrb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=*}
+
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\title{Heapsort in PVS: the theory, and the adjustment of the proof of
+\texttt{is\_heap\_from\_to} to \texttt{(auto-rewrite "finseq\_appl")}}
+\author{Grupo de Teoria da Computa\c{c}\~ao, Universidade de Bras\'ilia\\
+\small Report of an experiment with Claude Code (December 2, 2026)}
+\date{}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent
+We summarize the PVS theory \cmd{heapsort}, which verifies that heapsort returns a sorted permutation of its input, and we
+describe an experiment in which the proof of its key lemma, \cmd{is\_heap\_from\_to}, was adjusted to start with the command
+\cmd{(auto-rewrite "finseq\_appl")}. The adjustment required only one substantive change: a rewriting step with the lemma
+\cmd{sink\_stable} stopped matching and was replaced by an explicit instantiation of that lemma. We also report the difficulties
+found with the proof files handled by the VS Code PVS extension, and the number of tokens used in the experiment.
+\end{abstract}
+
+%=====================================================================
+\section{The theory \texttt{heapsort}}
+%=====================================================================
+
+The theory is in \cmd{heapsort.pvs} (folder \cmd{multisets\_wfo/heapsort\_TCcourse}). It is parameterized by a type \cmd{T} and a
+total preorder \cmd{leq} on \cmd{T}, and it imports \cmd{sorting@sorting\_seq} (sortedness, permutations, partial heaps
+\cmd{is\_p\_heap}, the indices \cmd{ind\_lc}, \cmd{ind\_rc}, \cmd{ind\_gc} of the left, right and greatest child) and
+\cmd{structures@seq\_extras}. Heaps are represented by finite sequences: the children of position $k$ are $2k+1$ and $2k+2$.
+The theory is organized in four sections, one per function; in each, the definition is followed by its basic properties (length,
+permutation) and then by the heap or sorting properties.
+
+\begin{enumerate}
+\item \textbf{\cmd{sink(h)(i,n)}} lets the key at position $i$ descend in the partial heap $[0,n]$, swapping it with its greatest
+  child while it is smaller than that child (measure $n-i$). Lemmas: \cmd{sink\_length}, \cmd{sink\_permutes} (the result is a
+  permutation of $h$), \cmd{sink\_stable} (positions outside $[i,n]$ are unchanged), \cmd{sink\_in\_stable} (keys inside $[i,n]$ come
+  from $[i,n]$), the corollary \cmd{sink\_interval\_children\_stable}, and the key lemma
+  \begin{center}
+  \cmd{is\_heap\_from\_to}: \quad $\mathit{is\_p\_heap}(h)(i+1,j) \Rightarrow \mathit{is\_p\_heap}(\mathit{sink}(h)(i,j))(i,j)$,
+  \end{center}
+  which states that sinking node $i$ extends a heap on $[i+1,j]$ to a heap on $[i,j]$.
+\item \textbf{\cmd{heapify(h)(i)}} builds a heap bottom-up (Williams/Floyd), sinking the nodes $i, i-1,\ldots,0$, starting from the
+  last node with children, $\lfloor \mathit{length}(h)/2\rfloor-1$. Lemmas: \cmd{heapify\_length}, \cmd{heapify\_permutes},
+  \cmd{heapify\_heapifies} (the result is a heap; its invariant is given by \cmd{is\_heap\_from\_to}).
+\item \textbf{\cmd{heapsort\_aux(h)(n)}} alternates swaps of the root with position $n$ and sinks of the new root on $[0,n-1]$.
+  Lemmas: \cmd{heapsort\_aux\_length}, \cmd{heapsort\_aux\_permutes}, and \cmd{heapsort\_aux\_psorts}: if the suffix after $n$ is
+  sorted, the prefix $[0,n]$ is a heap, and its keys are not greater than the key at $n+1$, then the result is sorted.
+\item \textbf{\cmd{heapsort(h)}} heapifies and then applies \cmd{heapsort\_aux}. The main result is
+  \begin{center}
+  \cmd{heapsort\_works}: \quad $\mathit{is\_sorted?}(\mathit{heapsort}(h)) \wedge \mathit{permutations}(h,\mathit{heapsort}(h))$.
+  \end{center}
+\end{enumerate}
+
+\noindent
+The theory has 58 formulas, 13 lemmas and 45 TCCs, all proved. The proofs of the six main lemmas use only atomic proof commands
+(no strategy combinators such as \cmd{then}, \cmd{spread} or \cmd{try}); each first establishes, with \cmd{case}, a few labeled
+auxiliary facts that are reused afterwards.
+
+\paragraph{Structure of the proof of \cmd{is\_heap\_from\_to}.} The proof is by measure induction on $j-i$. It first establishes six
+labeled facts: (P1, \cmd{gcf}) the greatest child of a parent $m$ is its left or right child and is not smaller than either child;
+(P2--P4, \cmd{refl}, \cmd{trans}, \cmd{dich}) \cmd{leq} is reflexive, transitive and total; (P5, \cmd{parent}) $m$ is a parent in
+$[0,j]$ iff $m\le\lfloor (j+1)/2\rfloor-1$, the non-leaf test of \cmd{sink}; (P6, \cmd{node}) a sequence that is a heap on $[i+1,j]$ and
+whose node $i$ dominates its children is a heap on $[i,j]$. Then it splits on whether \cmd{sink} swaps $i$ with its greatest child
+$g$. In \emph{Case~1}, with $S=\mathit{sink}(\mathit{swap}(h)(i,g))(g,j)$, three further facts are proved (S1: the swap leaves the other
+positions unchanged; S2: by the induction hypothesis, $S$ is a heap on $[g,j]$; S3: $S(g)\le h(g)$ and the sibling of $g$ keeps its
+value), and P6 is applied to $S$, which leaves two goals: (A) $S$ is a heap on $[i+1,j]$, and (B) node $i$ of $S$ dominates its
+children. In \emph{Case~2}, \cmd{sink} returns $h$, and the result follows from P6, P1 and P3.
+
+%=====================================================================
+\section{The task}
+%=====================================================================
+
+The task was to start the proof of \cmd{is\_heap\_from\_to} with
+\begin{Verbatim}[frame=single]
+(auto-rewrite "finseq_appl")
+\end{Verbatim}
+and to adjust the rest of the proof accordingly, changing nothing else in the theory. In PVS, an application $h(k)$ of a finite
+sequence is \cmd{finseq\_appl(h)(k)}; with the automatic rewrite, the simplifier (\cmd{assert}, \cmd{ground}, \ldots) replaces it by
+\cmd{h`seq(k)}, so the 13 explicit expansions of \cmd{finseq\_appl} inside \cmd{expand*} commands should become unnecessary. (The
+other lemmas \cmd{sink\_permutes} and \cmd{heapify\_heapifies} already start in this way.)
+
+%=====================================================================
+\section{The process}
+%=====================================================================
+
+\subsection{First attempt: a mechanical edit and a full re-run (discarded)}
+
+The current proof (\cmd{is\_heap\_from\_to-14}, 432 commands) was described in the proof file as using ``auto-rewrite of
+\cmd{finseq\_appl}'', but it contained no \cmd{auto-rewrite} command: \cmd{finseq\_appl} was expanded explicitly in 13 \cmd{expand*}
+commands. A first version of the new proof was produced mechanically: \cmd{(auto-rewrite "finseq\_appl")} at the root, and
+\cmd{"finseq\_appl"} removed from the 13 \cmd{expand*} commands. It was then checked by re-proving the whole theory. This revealed
+three facts about the VS Code PVS extension:
+\begin{itemize}
+\item the extension keeps a second proof file, \cmd{heapsort.jprf}, and the proof it actually ran for \cmd{is\_heap\_from\_to} was the
+  old one stored there, so a first ``58/58 proved'' result did not test the change;
+\item after a theory run, the extension stores a new proof entry for \emph{every} formula, and rewrites metadata (dependency lists) of
+  all entries of \cmd{heapsort.prf};
+\item when the edited proof was really used, \cmd{is\_heap\_from\_to} was \emph{unfinished}.
+\end{itemize}
+Since the requirement was to modify only the proof of \cmd{is\_heap\_from\_to}, both proof files were restored to the last commit of
+the repository, and the work continued on this lemma alone.
+
+\subsection{Diagnosis in a single prover session}
+
+A prover session was opened for \cmd{is\_heap\_from\_to} only. After \cmd{(auto-rewrite "finseq\_appl")}, the rest of the edited proof
+was replayed as a single command, obtained by translating its proof tree into nested \cmd{then}/\cmd{spread} (for this test only; it is
+not part of the saved proof). Only goals of part (B) remained open, all of the form
+\[
+  \mathit{leq}(S\text{\`{}}\mathit{seq}(\mathit{ind\_lc}(i)),\ S\text{\`{}}\mathit{seq}(i)) \quad (\text{and the same for } \mathit{ind\_rc}(i)).
+\]
+The cause: part (B) used
+\begin{Verbatim}[frame=single]
+(REWRITE "sink_stable" 1 :DIR RL :SUBST ("k" "x!2"))
+\end{Verbatim}
+to replace $S(i)$ by $\mathit{swap}(h)(i,g)(i)=h(g)$. The lemma \cmd{sink\_stable} is stated with \cmd{finseq\_appl}
+(\cmd{h(k) = sink(h)(i,n)(k)}), whereas, with the automatic rewrite, the sequent contains \cmd{S`seq(i)}; the rewrite no longer
+matches, $S(i)$ stays in the goal, and \cmd{ground} cannot close it. Introducing the lemma explicitly solves the problem, since its
+instance is simplified into the same \cmd{`seq} form by the automatic rewrite:
+\begin{Verbatim}[frame=single]
+(LEMMA "sink_stable")
+(INST - "swap(x!1)(x!2, ind_gc(x!1)(x!3, x!2))" "ind_gc(x!1)(x!3, x!2)" "x!3" "x!2")
+\end{Verbatim}
+The instantiation produces three subgoals (the main one and two type-correctness conditions), exactly as the rewriting step did, so
+the three original branches below it are kept unchanged. This was first checked interactively on the open goals, and then the whole
+adjusted proof was replayed in a fresh session: PVS closed all goals (Q.E.D.).
+
+\subsection{The adjusted proof}
+
+The new proof, \cmd{is\_heap\_from\_to-15}, has 434 atomic commands and differs from the previous one in three points only:
+\begin{enumerate}
+\item \cmd{(AUTO-REWRITE "finseq\_appl")} is the first command;
+\item \cmd{"finseq\_appl"} was removed from the 13 \cmd{expand*} commands that expanded it;
+\item in part (B), the rewriting with \cmd{sink\_stable} was replaced by \cmd{(LEMMA "sink\_stable")} and the \cmd{INST} above.
+\end{enumerate}
+The other rewritings with \cmd{sink\_stable} (in the unfolding of the recursive \cmd{sink} at $g$) were kept unchanged: the proof
+closes with them.
+
+\subsection{Installation}
+
+Because each saving by the extension rewrites the whole proof file, the new proof was inserted by text: in \cmd{heapsort.prf} it is
+the new default proof \cmd{is\_heap\_from\_to-15}, and the previous proofs (\cmd{-14} and older) are kept as alternatives; in
+\cmd{heapsort.jprf} the proof tree of \cmd{is\_heap\_from\_to} was updated with the same three changes. It was checked that both files
+contain exactly the verified sequence of 434 commands, that the proof uses no strategy combinators, and that the entries of all other
+formulas are byte-identical to the last commit.
+
+\subsection{Lessons}
+\begin{itemize}
+\item An automatic rewrite changes the shape of the terms in the sequent. Rewriting steps with lemmas stated in terms of the
+  rewritten symbol (here \cmd{finseq\_appl}) may stop matching; introducing the lemma with \cmd{lemma} and \cmd{inst} is robust, since
+  the instance is simplified in the same way as the sequent.
+\item With the VS Code PVS extension, re-running a whole theory, or quitting a proof session, saves proof entries for the formulas
+  involved and may rewrite the whole proof file; to change a single proof, it is safer to test it in one prover session and to install
+  it explicitly, keeping the repository under version control to restore the files when needed.
+\end{itemize}
+
+%=====================================================================
+\section{Tokens used}
+%=====================================================================
+
+The figures were computed from the usage records of the Claude Code session transcript, as in the earlier token report: each model
+call is counted once; the input tokens are split into those read from the prompt cache, those written to the cache, and those not
+cached. Most input tokens are cache reads, because every call re-reads the accumulated context of the conversation (about
+280\,000 tokens per call in this session).
+
+\begin{table}[ht]
+\centering
+\caption{Tokens used in the experiment of December 2, 2026 (\cmd{is\_heap\_from\_to} with \cmd{auto-rewrite}).}\label{tab:tokens}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.4cm}rrrrrr}
+\toprule
+Phase & Model & Output & \multicolumn{4}{c}{Input tokens}\\
+\cmidrule(l){4-7}
+ & calls & tokens & read from cache & written to cache & not cached & total\\
+\midrule
+Locating and opening the theory & 8 & 1\,834 & 1\,887\,907 & 11\,286 & 20 & 1\,899\,213 \\
+\addlinespace[3pt]
+First attempt: mechanical edit, full theory runs, restoration of the files & 37 & 24\,629 & 9\,819\,312 & 46\,376 & 80 & 9\,865\,768 \\
+\addlinespace[3pt]
+Diagnosis, adjustment, verification and installation of the proof & 55 & 55\,869 & 19\,143\,537 & 117\,121 & 112 & 19\,260\,770 \\
+\addlinespace[3pt]
+Summary and this report (up to its compilation) & 6 & 11\,622 & 2\,459\,029 & 12\,705 & 14 & 2\,471\,748 \\
+\addlinespace[3pt]
+\midrule
+\textbf{Whole experiment} & 106 & 93\,954 & 33\,309\,785 & 187\,488 & 226 & 33\,497\,499 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent
+For comparison, the earlier work on the same theory (October 21 -- November 30, 2026: reorganization of the theory and new proofs
+of six lemmas) used 429 model calls, 414\,630 output tokens and 227\,890\,015 input tokens (223\,483\,187 of them read from the cache).
+Together, the work on \cmd{heapsort} used 535 model calls, 508\,584 output tokens and 261\,387\,514 input tokens, that is, 261\,896\,098 tokens in all.
+
+\end{document}
